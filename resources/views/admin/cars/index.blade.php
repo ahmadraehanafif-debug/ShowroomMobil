@@ -15,7 +15,7 @@
         <table class="table table-striped table-hover">
             <thead class="table-dark">
                 <tr>
-                    <th>Brand</th>
+                    <th>Merek</th>
                     <th>Model</th>
                     <th>Tahun</th>
                     <th>Harga</th>
@@ -34,10 +34,10 @@
                         <td>{{ $car->engine_type }}</td>
                         <td>{{ $car->transmission }}</td>
                         <td>
-                            <a href="{{ route('admin.cars.edit', $car->id) }}" class="btn btn-sm btn-warning">
+                            <a href="{{ route('admin.cars.edit', $car->slug) }}" class="btn btn-sm btn-warning">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST" style="display:inline;">
+                            <form action="{{ route('admin.cars.destroy', $car->slug) }}" method="POST" style="display:inline;">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">

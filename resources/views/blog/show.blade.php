@@ -19,8 +19,8 @@
                 <header class="mb-4">
                     <h1>{{ $post->title }}</h1>
                     <p class="text-muted">
-                        <i class="fas fa-calendar"></i> {{ $post->published_at->format('d F Y') }} |
-                        <i class="fas fa-user"></i> {{ $post->author->name }} |
+                        <i class="fas fa-calendar"></i> {{ optional($post->published_at)->format('d F Y') }} |
+                        <i class="fas fa-user"></i> {{ optional($post->author)->name ?? 'Admin' }} |
                         <i class="fas fa-eye"></i> {{ $post->views }} pembaca |
                         <span class="badge bg-secondary">{{ $post->category->name }}</span>
                     </p>
@@ -66,14 +66,14 @@
 
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "{{ $post->title }}",
   "description": "{{ $post->meta_description ?? substr(strip_tags($post->content), 0, 160) }}",
   "datePublished": "{{ $post->published_at->toIso8601String() }}",
   "author": {
     "@type": "Person",
-    "name": "{{ $post->author->name }}"
+    "name": "{{ optional($post->author)->name ?? 'Admin' }}"
   }
 }
 </script>

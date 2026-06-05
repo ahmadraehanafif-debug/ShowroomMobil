@@ -10,6 +10,19 @@ class BookingController extends Controller
 {
     public function create(Request $request)
     {
+        if (!auth()->check()) {
+            return redirect()->route('login')->with('error', 'Silakan login untuk melakukan tes drive.');
+        }
+
+        $user = auth()->user();
+        if (!$user->hasCompleteProfile()) {
+            return redirect()->route('customer.profile')->with('error', 'Lengkapi data diri di profil sebelum mengajukan tes drive.');
+        }
+
+        if (!$user->is_verified) {
+            return redirect()->route('customer.profile')->with('error', 'Akun Anda belum diverifikasi admin. Tunggu konfirmasi sebelum mengajukan tes drive.');
+        }
+
         $carId = $request->query('car_id');
         $car = $carId ? Car::findOrFail($carId) : null;
 
@@ -18,6 +31,11 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
+        $user = auth()->user();
+        if (!$user || !$user->hasCompleteProfile() || !$user->is_verified) {
+            return redirect()->route('customer.profile')->with('error', 'Profil harus lengkap dan terverifikasi sebelum melakukan tes drive.');
+        }
+
         $validated = $request->validate([
             'car_id' => 'required|exists:cars,id',
             'customer_name' => 'required|string|max:255',
@@ -30,10 +48,20 @@ class BookingController extends Controller
 
         $validated['user_id'] = auth()->id();
 
-        Booking::create($validated);
+        $booking = Booking::create($validated);
 
-        return redirect()->route('bookings.confirmation')
-            ->with('success', 'Pemesanan tes drive berhasil dibuat!');
+        $message = "Booking Tes Drive Baru:\n"
+            . "Nama: {$booking->customer_name}\n"
+            . "Email: {$booking->customer_email}\n"
+            . "Telepon: {$booking->customer_phone}\n"
+            . "Mobil: {$booking->car->brand} {$booking->car->model}\n"
+            . "Tanggal: {$booking->booking_date->format('d F Y')}\n"
+            . "Waktu: {$booking->preferred_time->format('H:i')}\n"
+            . ($booking->message ? "Pesan: {$booking->message}\n" : '');
+
+        $whatsappUrl = 'https://api.whatsapp.com/send?phone=6287724976891&text=' . urlencode($message);
+
+        return redirect()->away($whatsappUrl);
     }
 
     public function confirmation()

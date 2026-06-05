@@ -22,7 +22,7 @@ class AuthenticatedSessionController extends Controller
 
         if (Auth::attempt($validated)) {
             $request->session()->regenerate();
-            return redirect()->intended(route('home'))->with('success', 'Login berhasil!');
+            return redirect()->intended(Auth::user()->is_admin ? route('admin.dashboard') : route('home'))->with('success', 'Login berhasil!');
         }
 
         return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');

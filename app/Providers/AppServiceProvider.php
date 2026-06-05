@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Blade;
+use App\Helpers\PriceHelper;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Register format price blade directive
+        Blade::directive('formatPrice', function ($price) {
+            return "<?php echo \App\Helpers\PriceHelper::format($price); ?>";
+        });
+
+        // Register format price number blade directive
+        Blade::directive('priceNumber', function ($price) {
+            return "<?php echo \App\Helpers\PriceHelper::formatNumber($price); ?>";
+        });
     }
 }

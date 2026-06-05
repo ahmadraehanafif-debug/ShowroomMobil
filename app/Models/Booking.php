@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -14,8 +15,19 @@ class Booking extends Model
 
     protected $casts = [
         'booking_date' => 'date',
-        'preferred_time' => 'time',
     ];
+
+    public function getPreferredTimeAttribute($value)
+    {
+        return $value ? Carbon::parse($value) : null;
+    }
+
+    public function setPreferredTimeAttribute($value)
+    {
+        $this->attributes['preferred_time'] = $value
+            ? Carbon::parse($value)->format('H:i:s')
+            : null;
+    }
 
     public function car()
     {

@@ -62,11 +62,20 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Manajemen Pesanan</h5>
+                    <h5 class="mb-0">Manajemen Pesanan & Pelanggan</h5>
                 </div>
                 <div class="card-body">
-                    <a href="{{ route('admin.bookings.index') }}" class="btn btn-success w-100">
-                        <i class="fas fa-list"></i> Lihat Semua Pesanan
+                    <a href="{{ route('admin.bookings.index') }}" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-list"></i> Lihat Semua Pesanan Tes Drive
+                    </a>
+                    <a href="{{ route('admin.customers.index') }}" class="btn btn-info w-100 mb-2">
+                        <i class="fas fa-users"></i> Data Pelanggan
+                    </a>
+                    <a href="{{ route('admin.customers.verification') }}" class="btn btn-secondary w-100 mb-2">
+                        <i class="fas fa-id-card"></i> Verifikasi Biodata Pelanggan
+                    </a>
+                    <a href="{{ route('admin.payments.index') }}" class="btn btn-warning w-100">
+                        <i class="fas fa-credit-card"></i> Kelola Pembayaran
                     </a>
                 </div>
             </div>

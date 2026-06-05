@@ -51,7 +51,7 @@ Password: password
 ### Menggunakan Artisan Server
 ```bash
 cd c:/laragon/www/showrooml
-php artisan serve
+serve
 ```
 Akses di: http://localhost:8000
 
@@ -207,19 +207,19 @@ Edit CSS di `resources/views/layouts/app.blade.php` dalam `<style>` tag atau bua
 ## Troubleshooting
 
 **Error "No such file or directory" untuk migration?**
-- Jalankan: `php artisan migrate --force`
+- Jalankan: `migrate --force`
 
 **Database tidak terlihat setelah seeding?**
-- Jalankan: `php artisan db:seed`
+- Jalankan: `db:seed`
 
 **Login tidak bisa?**
-- Pastikan sudah jalankan migration: `php artisan migrate`
-- Pastikan sudah seeding user: `php artisan db:seed --class=UserSeeder`
+- Pastikan sudah jalankan migration: `migrate`
+- Pastikan sudah seeding user: `db:seed --class=UserSeeder`
 
 **Website tidak bisa diakses?**
 - Pastikan Laragon running
 - Cek virtual host sudah configured
-- Atau gunakan `php artisan serve`
+- Atau gunakan `serve`
 
 ## Deployment
 
@@ -227,8 +227,8 @@ Edit CSS di `resources/views/layouts/app.blade.php` dalam `<style>` tag atau bua
 - [ ] Update `.env` dengan production database
 - [ ] Set `APP_DEBUG=false`
 - [ ] Set `APP_ENV=production`
-- [ ] Run `php artisan config:cache`
-- [ ] Run `php artisan route:cache`
+- [ ] Run `config:cache`
+- [ ] Run `route:cache`
 - [ ] Setup SSL certificate
 - [ ] Configure proper file permissions
 - [ ] Setup backup database schedule

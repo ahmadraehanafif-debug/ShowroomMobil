@@ -10,13 +10,13 @@
 
             <div class="card mt-4">
                 <div class="card-body">
-                    <form action="{{ route('admin.cars.update', $car->id) }}" method="POST">
+                    <form action="{{ route('admin.cars.update', $car->slug) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Brand *</label>
+                                <label class="form-label">Merek *</label>
                                 <input type="text" name="brand" class="form-control @error('brand') is-invalid @enderror" value="{{ old('brand', $car->brand) }}" required>
                                 @error('brand')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -40,7 +40,14 @@
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Harga (Rp) *</label>
-                                <input type="number" name="price" class="form-control" value="{{ old('price', $car->price) }}" required>
+                                <input type="text" name="price" class="form-control price-input @error('price') is-invalid @enderror" 
+                                       value="{{ old('price', $car->price) }}" 
+                                       placeholder="Contoh: 165000000" 
+                                       inputmode="numeric"
+                                       required>
+                                @error('price')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
@@ -75,6 +82,54 @@
                             <label class="form-label">Warna *</label>
                             <input type="text" name="color" class="form-control" value="{{ old('color', $car->color) }}" required>
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Foto Mobil Utama</label>
+                            <input type="file" name="image_path" class="form-control @error('image_path') is-invalid @enderror" accept="image/*">
+                            @if($car->image_path)
+                                <small class="form-text text-muted d-block mt-2">Foto utama saat ini: {{ basename($car->image_path) }}</small>
+                            @endif
+                            <small class="form-text text-muted">Format: JPG, PNG, GIF, max 2MB</small>
+                            @error('image_path')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Galeri Foto Mobil (maks 20 foto)</label>
+                            <input type="file" name="image_paths[]" class="form-control @error('image_paths') is-invalid @enderror" accept="image/*" multiple>
+                            <small class="form-text text-muted">Tambahkan foto galeri. Foto baru akan ditambahkan ke galeri hingga 20 gambar.</small>
+                            @error('image_paths')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            @error('image_paths.*')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        @php
+                            $existingGallery = $car->image_paths ?? [];
+                            if (empty($existingGallery) && $car->image_path) {
+                                $existingGallery[] = $car->image_path;
+                            }
+                        @endphp
+
+                        @if(count($existingGallery))
+                            <div class="mb-3">
+                                <label class="form-label">Foto Galeri Saat Ini</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach($existingGallery as $index => $path)
+                                        <div style="position: relative; width: 100px;">
+                                            <img src="{{ asset($path) }}" alt="Foto galeri" class="img-thumbnail" style="width:100px;height:100px;object-fit:cover;">
+                                            <label class="form-check-label" style="position: absolute; top: 4px; left: 4px; background: rgba(255,255,255,0.9); padding: 2px 4px; border-radius: 4px; font-size: 0.75rem;">
+                                                <input type="checkbox" name="remove_images[]" value="{{ $path }}" style="margin-right: 3px;"> Hapus
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <small class="form-text text-muted">Centang foto yang ingin dihapus dari galeri. Foto utama akan diganti dengan foto pertama yang tersisa jika dihapus.</small>
+                            </div>
+                        @endif
 
                         <div class="mb-3">
                             <label class="form-label">Deskripsi</label>

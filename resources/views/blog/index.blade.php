@@ -9,16 +9,16 @@
 
     <div class="row">
         <div class="col-md-3 mb-4">
-            <div class="card">
+            <div class="card shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">Kategori</h5>
-                    <div class="list-group">
+                    <div class="list-group list-group-flush">
                         <a href="{{ route('blog.index') }}" class="list-group-item list-group-item-action {{ !request('category') ? 'active' : '' }}">
-                            Semua Artikel
+                            Semua Artikel <span class="float-end text-muted">({{ $allCount ?? $posts->total() }})</span>
                         </a>
                         @foreach($categories as $category)
                             <a href="{{ route('blog.index', ['category' => $category->slug]) }}" class="list-group-item list-group-item-action {{ request('category') == $category->slug ? 'active' : '' }}">
-                                {{ $category->name }} ({{ $category->blog_posts_count }})
+                                {{ $category->name }} <span class="float-end text-muted">({{ $category->blog_posts_count }})</span>
                             </a>
                         @endforeach
                     </div>
@@ -57,7 +57,11 @@
                     </div>
                 </div>
             @empty
-                <p class="text-center text-muted py-5">Tidak ada artikel yang ditemukan</p>
+                <div class="text-center text-muted py-5">
+                    <div style="font-size:48px; color:#ddd;"><i class="fas fa-newspaper"></i></div>
+                    <h5 class="mt-3">Tidak ada artikel yang ditemukan</h5>
+                    <p class="mb-0">Coba ubah kata kunci pencarian atau lihat kategori lain.</p>
+                </div>
             @endforelse
 
             {{ $posts->links() }}

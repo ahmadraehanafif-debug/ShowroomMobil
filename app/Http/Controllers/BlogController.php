@@ -34,11 +34,11 @@ class BlogController extends Controller
         ]);
     }
 
-    public function show($slug)
+    public function show(BlogPost $post)
     {
-        $post = BlogPost::where('slug', $slug)
-            ->where('published_at', '!=', null)
-            ->firstOrFail();
+        if (! $post->published_at) {
+            abort(404);
+        }
 
         $post->increment('views');
 

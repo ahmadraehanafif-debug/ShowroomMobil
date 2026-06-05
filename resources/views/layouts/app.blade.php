@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', 'Showroom Mobil Indonesia - Jual Beli Mobil Terpercaya')">
     <meta name="keywords" content="@yield('meta_keywords', 'showroom mobil, jual mobil, beli mobil, mobil bekas, mobil baru')">
     <meta property="og:type" content="website">
@@ -17,8 +18,8 @@
 
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #e74c3c;
+            --primary-color: #b60001;
+            --secondary-color: #a50001;
             --light-bg: #f8f9fa;
         }
 
@@ -28,7 +29,7 @@
         }
 
         .navbar {
-            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            background: linear-gradient(135deg, var(--primary-color) 0%, #930001 100%);
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
@@ -43,12 +44,14 @@
             transition: color 0.3s;
         }
 
-        .nav-link:hover {
-            color: var(--secondary-color) !important;
+        .nav-link:hover,
+        .nav-link:focus,
+        .nav-link.active {
+            color: #000 !important;
         }
 
         .btn-primary {
-            background: var(--secondary-color);
+            background: var(--primary-color);
             border: none;
             padding: 0.6rem 1.5rem;
             border-radius: 0.25rem;
@@ -56,12 +59,12 @@
         }
 
         .btn-primary:hover {
-            background: #c0392b;
+            background: #930001;
             color: white;
         }
 
         .hero {
-            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            background: linear-gradient(135deg, var(--primary-color) 0%, #930001 100%);
             color: white;
             padding: 80px 0;
             text-align: center;
@@ -91,7 +94,7 @@
         }
 
         .price-badge {
-            background: var(--secondary-color);
+            background: var(--primary-color);
             color: white;
             padding: 10px 15px;
             border-radius: 0.25rem;
@@ -128,6 +131,25 @@
             font-size: 3rem;
             color: var(--secondary-color);
             margin-bottom: 15px;
+        }
+
+        .wishlist-toggle-btn {
+            transition: all 0.25s ease;
+        }
+
+        .wishlist-toggle-btn .fa-heart {
+            margin-right: 0.5rem;
+        }
+
+        .btn-pink {
+            background: #ff69b4 !important;
+            border-color: #ff69b4 !important;
+            color: white !important;
+        }
+
+        .btn-pink:hover {
+            background: #ff85c3 !important;
+            border-color: #ff85c3 !important;
         }
 
         h2, h3 {
@@ -170,16 +192,30 @@
                         <a class="nav-link" href="{{ route('blog.index') }}">Blog</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('about') }}">Tentang Kami</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ route('bookings.create') }}">Tes Drive</a>
                     </li>
                     @if(auth()->check())
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ route('customer.wishlist') }}">
+                                <i class="fa fa-heart"></i>
+                                <span class="badge bg-danger position-absolute" style="top: -6px; right: -10px;">{{ auth()->user()->wishlists()->count() }}</span>
+                            </a>
+                        </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
                                 {{ auth()->user()->name }}
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                                @unless(auth()->user()->is_admin)
+                                    <li><a class="dropdown-item" href="{{ route('customer.profile') }}">Profil Saya</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('customer.checkout') }}">Pembayaran</a></li>
+                                @endunless
                                 @if(auth()->user()->is_admin)
                                     <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Admin Panel</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.blogs.index') }}">Blog (Admin)</a></li>
                                 @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
@@ -233,6 +269,7 @@
                         <li><a href="{{ route('home') }}">Beranda</a></li>
                         <li><a href="{{ route('cars.index') }}">Katalog</a></li>
                         <li><a href="{{ route('blog.index') }}">Blog</a></li>
+                        <li><a href="{{ route('about') }}">Tentang Kami</a></li>
                         <li><a href="{{ route('bookings.create') }}">Tes Drive</a></li>
                     </ul>
                 </div>
@@ -262,6 +299,121 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function parsePrice(str) {
+            if (str === null || str === undefined) return '';
+            let value = str.toString().trim();
+
+            // Hapus suffix decimal biasa jika ada, seperti .00 atau ,00
+            value = value.replace(/(\.00|,00)$/, '');
+
+            // Sisakan hanya angka untuk raw value
+            return value.replace(/[^0-9]/g, '');
+        }
+
+        function formatPrice(num) {
+            if (!num) return '';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const priceInputs = document.querySelectorAll('input[name="price"], input.price-input, .format-price');
+
+            priceInputs.forEach(input => {
+                if (input.value) {
+                    const raw = parsePrice(input.value);
+                    input.dataset.originalValue = raw;
+                    input.value = formatPrice(raw);
+                }
+
+                input.addEventListener('focus', function() {
+                    const raw = this.dataset.originalValue || parsePrice(this.value);
+                    this.value = raw;
+                    this.dataset.originalValue = raw;
+                });
+
+                input.addEventListener('blur', function() {
+                    const raw = parsePrice(this.value);
+                    this.dataset.originalValue = raw;
+                    this.value = formatPrice(raw);
+                });
+            });
+
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function() {
+                    const priceInputsInForm = this.querySelectorAll('input[name="price"], input.price-input, .format-price');
+                    priceInputsInForm.forEach(input => {
+                        const raw = parsePrice(input.value);
+                        input.value = raw || '';
+                    });
+                });
+            });
+
+            const wishlistButtons = document.querySelectorAll('.wishlist-toggle-btn');
+            wishlistButtons.forEach(button => {
+                button.addEventListener('click', async function () {
+                    const url = this.dataset.url;
+                    const carId = this.dataset.carId;
+                    const currentState = this.dataset.inWishlist === '1';
+
+                    this.disabled = true;
+                    this.classList.add('opacity-75');
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify({})
+                        });
+
+                        // read raw text first (server may return HTML on redirect)
+                        const raw = await response.text();
+                        // try parse JSON if possible
+                        let data = null;
+                        try {
+                            data = JSON.parse(raw);
+                        } catch (err) {
+                            // not JSON — likely redirected to login or server error
+                        }
+
+                        if (!response.ok || !data) {
+                            console.error('Wishlist update failed', { status: response.status, body: raw });
+                            alert('Gagal memperbarui wishlist. Coba lagi. (status: ' + response.status + ')');
+                            return;
+                        }
+
+                        const inWishlist = data.in_wishlist;
+                        this.dataset.inWishlist = inWishlist ? '1' : '0';
+                        this.innerHTML = `<i class="fa fa-heart"></i> <span>${inWishlist ? 'Sudah di Wishlist' : 'Tambah ke Wishlist'}</span>`;
+                        this.classList.toggle('btn-pink', inWishlist);
+                        this.classList.toggle('btn-outline-secondary', !inWishlist);
+
+                        const badge = document.querySelector('.navbar .badge.bg-danger');
+                        if (badge) {
+                            badge.textContent = data.count;
+                        }
+                    } catch (error) {
+                        console.error(error);
+                        alert('Gagal memperbarui wishlist. Coba lagi.');
+                    } finally {
+                        this.disabled = false;
+                        this.classList.remove('opacity-75');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+            document.body.classList.remove('modal-open');
+        });
+    </script>
+    
     @yield('extra_js')
 </body>
 </html>

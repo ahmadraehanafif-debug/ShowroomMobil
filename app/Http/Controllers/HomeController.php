@@ -9,15 +9,12 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $featuredCars = Car::latest()->take(6)->get();
-        $latestBlogs = BlogPost::where('published_at', '!=', null)
-            ->latest('published_at')
-            ->take(3)
+        $featuredCars = Car::where('is_sold', false)
+            ->latest()
             ->get();
 
         return view('home', [
             'featuredCars' => $featuredCars,
-            'latestBlogs' => $latestBlogs
         ]);
     }
 }

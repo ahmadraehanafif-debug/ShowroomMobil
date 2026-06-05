@@ -23,6 +23,17 @@ class User extends Authenticatable
         'email',
         'password',
         'is_admin',
+        'email_verified_at',
+        'otp_code',
+        'otp_expires_at',
+        'phone',
+        'ktp_number',
+        'ktp_address',
+        'domicile_address',
+        'ktp_file_path',
+        'selfie_path',
+        'is_verified',
+        'verified_at',
     ];
 
     /**
@@ -44,8 +55,33 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'otp_expires_at' => 'datetime',
+            'verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'is_verified' => 'boolean',
         ];
+    }
+
+    public function hasCompleteProfile(): bool
+    {
+        return !empty($this->name)
+            && !empty($this->email)
+            && !empty($this->phone)
+            && !empty($this->ktp_number)
+            && !empty($this->ktp_address)
+            && !empty($this->domicile_address)
+            && !empty($this->ktp_file_path)
+            && !empty($this->selfie_path);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
     }
 }
